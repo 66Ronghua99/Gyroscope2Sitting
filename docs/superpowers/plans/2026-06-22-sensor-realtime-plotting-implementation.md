@@ -178,11 +178,11 @@ git commit -m "Add sensor CSV contract"
 - Produces: `data class SensorChartSeries(val sensor: SupportedSensor, val points: List<ChartPoint>)`.
 - Produces: `object ReplayAnalyzer` with `fun window(samples: List<SensorSample>, startMs: Long, durationMs: Long): List<SensorChartSeries>` and `fun cursorValues(samples: List<SensorSample>, cursorMs: Long): Map<SupportedSensor, SensorSample>`.
 
-- [ ] **Step 1: Write failing replay tests**
+- [x] **Step 1: Write failing replay tests**
 
 Cover per-sensor grouping, inclusive time window filtering, sorted point output, nearest-at-or-before cursor lookup, and no-future-sample behavior.
 
-- [ ] **Step 2: Run focused test and confirm red**
+- [x] **Step 2: Run focused test and confirm red**
 
 ```bash
 ./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
@@ -190,11 +190,11 @@ Cover per-sensor grouping, inclusive time window filtering, sorted point output,
 
 Expected: fails because `ReplayAnalyzer` does not exist.
 
-- [ ] **Step 3: Implement replay helpers**
+- [x] **Step 3: Implement replay helpers**
 
 Keep helpers pure Kotlin and Android-free so they remain fast unit tests.
 
-- [ ] **Step 4: Run focused test and confirm green**
+- [x] **Step 4: Run focused test and confirm green**
 
 ```bash
 ./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
@@ -202,7 +202,7 @@ Keep helpers pure Kotlin and Android-free so they remain fast unit tests.
 
 Expected: all tests in `ReplayAnalyzerTest` pass.
 
-- [ ] **Step 5: Commit replay helpers**
+- [x] **Step 5: Commit replay helpers**
 
 ```bash
 git add app/src/main/java/com/cory/gyroscope2sitting/data/ReplayAnalyzer.kt app/src/test/java/com/cory/gyroscope2sitting/data/ReplayAnalyzerTest.kt
