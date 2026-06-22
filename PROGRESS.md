@@ -11,12 +11,16 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Project context updated with the Android no-permission sensor realtime plotting demo intent
 - Drafted the first product spec for the Android no-permission sensor realtime plotting demo
 - User approved the first product spec for implementation planning
+- Wrote the first implementation plan and checklist
+- Implemented Android Compose scaffold, Live sensor dashboard, CSV recording/export, and CSV replay view
+- Added JVM tests for CSV codec, replay analyzer, recording reducer, and scaffold contract
+- Ran local verification: `./gradlew test` and `./gradlew assembleDebug`
+- Recorded validation evidence under `artifacts/2026-06-22-sensor-realtime-plotting/`
 
 ## In Progress
 
-- First implementation plan and Android demo execution
+- Real-device smoke testing
 
 ## Pending
 
-- Declare repository lint/test invariants in docs
-- Capture first validation evidence
+- Review real-device results and fix device-only issues

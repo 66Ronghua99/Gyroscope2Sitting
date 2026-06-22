@@ -339,7 +339,7 @@ git commit -m "Add CSV recording export and replay"
 - Produces: verification evidence with command, exit code, and key output summary.
 - Produces: final handoff telling the user to perform real-device testing.
 
-- [ ] **Step 1: Run final local verification**
+- [x] **Step 1: Run final local verification**
 
 ```bash
 ./gradlew test
@@ -349,15 +349,15 @@ git status --short
 
 Expected: tests/build exit 0; remaining changes are explained.
 
-- [ ] **Step 2: Record evidence**
+- [x] **Step 2: Record evidence**
 
 Write `artifacts/2026-06-22-sensor-realtime-plotting/verification.md` with the commands, outcomes, APK path, and real-device testing checklist.
 
-- [ ] **Step 3: Update repository docs**
+- [x] **Step 3: Update repository docs**
 
 Replace architecture/testing skeletons with the implemented boundaries and verification commands. Update `PROGRESS.md` with this implementation pass. Update `NEXT_STEP.md` to point to real-device testing if local verification succeeds.
 
-- [ ] **Step 4: Commit docs and evidence**
+- [x] **Step 4: Commit docs and evidence**
 
 ```bash
 git add docs/architecture/overview.md docs/testing/strategy.md PROGRESS.md MEMORY.md NEXT_STEP.md artifacts/2026-06-22-sensor-realtime-plotting/verification.md
@@ -381,14 +381,14 @@ claims:
 
 ## Completion Checklist
 
-- [ ] Android project scaffold builds.
-- [ ] CSV encode/decode contract tests pass.
-- [ ] Replay analyzer tests pass.
-- [ ] Live mode shows supported sensor availability and realtime charts.
-- [ ] Live mode supports start/stop recording and CSV export.
-- [ ] Replay mode imports exported CSV and supports time-window plus cursor inspection.
-- [ ] `./gradlew test` passes.
-- [ ] `./gradlew assembleDebug` passes.
-- [ ] Verification evidence is recorded under `artifacts/2026-06-22-sensor-realtime-plotting/`.
-- [ ] Repository state docs are updated.
-- [ ] User is notified to perform real-device testing with the generated debug APK.
+- [x] Android project scaffold builds.
+- [x] CSV encode/decode contract tests pass.
+- [x] Replay analyzer tests pass.
+- [x] Live mode shows supported sensor availability and realtime charts.
+- [x] Live mode supports start/stop recording and CSV export.
+- [x] Replay mode imports exported CSV and supports time-window plus cursor inspection.
+- [x] `./gradlew test` passes.
+- [x] `./gradlew assembleDebug` passes.
+- [x] Verification evidence is recorded under `artifacts/2026-06-22-sensor-realtime-plotting/`.
+- [x] Repository state docs are updated.
+- [x] User is notified to perform real-device testing with the generated debug APK.
