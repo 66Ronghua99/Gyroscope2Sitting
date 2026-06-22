@@ -5,6 +5,9 @@ superpowers/artifacts/refactor-gate/
 .gradle/
 build/
 app/build/
+*/build/
+*.apk
+*.aab
 
 # Local IDE files
 .idea/
@@ -13,3 +16,6 @@ app/build/
 # Local machine files
 .DS_Store
 local.properties
+
+# Local-only hook experiments
+.githooks/
