@@ -262,15 +262,15 @@ git commit -m "Add live sensor collection"
 - Produces: `@Composable fun SensorChart(series: SensorChartSeries, modifier: Modifier = Modifier)`.
 - Produces: `@Composable fun LiveScreen(...)` with latest values, event time, estimated frequency, availability state, and recording controls.
 
-- [ ] **Step 1: Implement shared chart component**
+- [x] **Step 1: Implement shared chart component**
 
 Use Compose Canvas with stable dimensions. Render each value dimension as a distinct line and show an empty/unavailable state when no points are present.
 
-- [ ] **Step 2: Implement Live UI**
+- [x] **Step 2: Implement Live UI**
 
 Show one chart per supported sensor, latest values, event timestamp, estimated sampling frequency, start/stop recording, and export action.
 
-- [ ] **Step 3: Run build verification**
+- [x] **Step 3: Run build verification**
 
 ```bash
 ./gradlew assembleDebug
@@ -278,7 +278,7 @@ Show one chart per supported sensor, latest values, event timestamp, estimated s
 
 Expected: debug APK builds.
 
-- [ ] **Step 4: Commit Live UI**
+- [x] **Step 4: Commit Live UI**
 
 ```bash
 git add app/src/main/java/com/cory/gyroscope2sitting/MainActivity.kt app/src/main/java/com/cory/gyroscope2sitting/ui
