@@ -1,7 +1,7 @@
 # Next Step
 
-P0: User review of
-`docs/superpowers/specs/2026-06-22-sensor-realtime-plotting-design.md`.
+P0: Execute
+`docs/superpowers/plans/2026-06-22-sensor-realtime-plotting-implementation.md`.
 
-If approved, use `superpowers:writing-plans` to create the first implementation
-plan and checklist from this spec.
+Start with Task 1, then continue task-by-task until a debug APK is ready for
+real-device testing.

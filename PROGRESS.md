@@ -10,13 +10,13 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Bootstrap validated with `harness-bootstrap/scripts/validate_bootstrap.sh`
 - Project context updated with the Android no-permission sensor realtime plotting demo intent
 - Drafted the first product spec for the Android no-permission sensor realtime plotting demo
+- User approved the first product spec for implementation planning
 
 ## In Progress
 
-- User review of the first product spec
+- First implementation plan and Android demo execution
 
 ## Pending
 
-- Write first implementation plan
 - Declare repository lint/test invariants in docs
 - Capture first validation evidence
