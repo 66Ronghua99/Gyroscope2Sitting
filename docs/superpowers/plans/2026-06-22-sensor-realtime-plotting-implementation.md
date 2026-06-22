@@ -297,19 +297,19 @@ git commit -m "Add live sensor dashboard"
 - Consumes: `ReplayAnalyzer.window` and `ReplayAnalyzer.cursorValues`.
 - Produces: SAF create/open document integration for CSV export/import.
 
-- [ ] **Step 1: Wire export through Storage Access Framework**
+- [x] **Step 1: Wire export through Storage Access Framework**
 
 Use `ActivityResultContracts.CreateDocument("text/csv")` and write the encoded CSV to the selected URI.
 
-- [ ] **Step 2: Wire import through Storage Access Framework**
+- [x] **Step 2: Wire import through Storage Access Framework**
 
 Use `ActivityResultContracts.OpenDocument()` with `text/*` and parse selected CSV text through `SensorCsvCodec.decode`.
 
-- [ ] **Step 3: Implement Replay UI**
+- [x] **Step 3: Implement Replay UI**
 
 Show imported recording duration, time-window slider, cursor slider, charts from `ReplayAnalyzer.window`, and cursor value readouts from `ReplayAnalyzer.cursorValues`.
 
-- [ ] **Step 4: Run tests and build**
+- [x] **Step 4: Run tests and build**
 
 ```bash
 ./gradlew test
@@ -318,7 +318,7 @@ Show imported recording duration, time-window slider, cursor slider, charts from
 
 Expected: all JVM tests pass and debug APK builds.
 
-- [ ] **Step 5: Commit recording and replay UI**
+- [x] **Step 5: Commit recording and replay UI**
 
 ```bash
 git add app/src/main/java/com/cory/gyroscope2sitting/MainActivity.kt app/src/main/java/com/cory/gyroscope2sitting/ui app/src/main/java/com/cory/gyroscope2sitting/data

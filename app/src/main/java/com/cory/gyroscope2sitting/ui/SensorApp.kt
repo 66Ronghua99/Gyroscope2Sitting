@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,16 +22,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cory.gyroscope2sitting.data.SensorChartSeries
+import com.cory.gyroscope2sitting.data.SensorCsvCodec
 import com.cory.gyroscope2sitting.domain.RecordingReducer
 import com.cory.gyroscope2sitting.domain.RecordingState
 import com.cory.gyroscope2sitting.domain.SensorSample
 import com.cory.gyroscope2sitting.domain.SupportedSensor
 import com.cory.gyroscope2sitting.sensors.AndroidSensorRepository
 import com.cory.gyroscope2sitting.ui.live.LiveScreen
-import java.util.Locale
+import com.cory.gyroscope2sitting.ui.replay.ReplayScreen
 
 @Composable
 fun SensorApp(
+    importedCsv: String? = null,
+    externalErrorMessage: String? = null,
+    onImportedCsvConsumed: () -> Unit = {},
     onOpenReplay: () -> Unit = {},
     onExportCsv: (String) -> Unit = {},
 ) {
@@ -40,8 +45,10 @@ fun SensorApp(
     }
     val sensorStates by repository.sensorStates().collectAsStateWithLifecycle()
     var liveSamples by remember { mutableStateOf(emptyList<SensorSample>()) }
+    var replaySamples by remember { mutableStateOf(emptyList<SensorSample>()) }
     var recordingState by remember { mutableStateOf(RecordingState()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var appMode by remember { mutableStateOf(AppMode.Live) }
 
     DisposableEffect(repository) {
         repository.start()
@@ -55,6 +62,20 @@ fun SensorApp(
         }
     }
 
+    LaunchedEffect(importedCsv) {
+        val csv = importedCsv ?: return@LaunchedEffect
+        SensorCsvCodec.decode(csv)
+            .onSuccess { samples ->
+                replaySamples = samples
+                appMode = AppMode.Replay
+                errorMessage = null
+            }
+            .onFailure { throwable ->
+                errorMessage = throwable.message ?: "CSV import failed"
+            }
+        onImportedCsvConsumed()
+    }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -65,40 +86,74 @@ fun SensorApp(
                 horizontalAlignment = Alignment.Start,
             ) {
                 Text("Gyroscope2Sitting", style = MaterialTheme.typography.headlineSmall)
-                LiveScreen(
-                    sensorStates = sensorStates,
-                    chartSeries = liveSamples.toChartSeries(),
-                    latestSamples = liveSamples.latestSamples(),
-                    frequencyHz = liveSamples.estimateFrequencyHz(),
-                    recordingState = recordingState,
-                    errorMessage = errorMessage,
-                    onStartRecording = {
-                        errorMessage = null
-                        recordingState = RecordingReducer.start(
-                            recordingState,
-                            recordingId = "recording-${System.currentTimeMillis()}",
-                        )
-                    },
-                    onStopRecording = {
-                        recordingState = RecordingReducer.stop(recordingState)
-                    },
-                    onExportCsv = {
-                        errorMessage = if (recordingState.samples.isEmpty()) {
-                            "No recorded samples to export"
-                        } else {
-                            onExportCsv(
-                                com.cory.gyroscope2sitting.data.SensorCsvCodec.encode(
-                                    recordingState.samples,
-                                ),
-                            )
-                            null
-                        }
-                    },
-                    onOpenReplay = onOpenReplay,
+                ModeSwitch(
+                    appMode = appMode,
+                    onLive = { appMode = AppMode.Live },
+                    onReplay = { appMode = AppMode.Replay },
                 )
+                when (appMode) {
+                    AppMode.Live -> LiveScreen(
+                        sensorStates = sensorStates,
+                        chartSeries = liveSamples.toChartSeries(),
+                        latestSamples = liveSamples.latestSamples(),
+                        frequencyHz = liveSamples.estimateFrequencyHz(),
+                        recordingState = recordingState,
+                        errorMessage = errorMessage ?: externalErrorMessage,
+                        onStartRecording = {
+                            errorMessage = null
+                            recordingState = RecordingReducer.start(
+                                recordingState,
+                                recordingId = "recording-${System.currentTimeMillis()}",
+                            )
+                        },
+                        onStopRecording = {
+                            recordingState = RecordingReducer.stop(recordingState)
+                        },
+                        onExportCsv = {
+                            errorMessage = if (recordingState.samples.isEmpty()) {
+                                "No recorded samples to export"
+                            } else {
+                                onExportCsv(SensorCsvCodec.encode(recordingState.samples))
+                                null
+                            }
+                        },
+                        onOpenReplay = onOpenReplay,
+                    )
+                    AppMode.Replay -> ReplayScreen(
+                        samples = replaySamples,
+                        errorMessage = errorMessage ?: externalErrorMessage,
+                        onOpenCsv = onOpenReplay,
+                        onBackLive = { appMode = AppMode.Live },
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ModeSwitch(
+    appMode: AppMode,
+    onLive: () -> Unit,
+    onReplay: () -> Unit,
+) {
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (appMode == AppMode.Live) {
+            Button(onClick = onLive) { Text("Live") }
+        } else {
+            OutlinedButton(onClick = onLive) { Text("Live") }
+        }
+        if (appMode == AppMode.Replay) {
+            Button(onClick = onReplay) { Text("Replay") }
+        } else {
+            OutlinedButton(onClick = onReplay) { Text("Replay") }
+        }
+    }
+}
+
+private enum class AppMode {
+    Live,
+    Replay,
 }
 
 private const val MaxLiveSamples = 800
