@@ -56,6 +56,7 @@ related:
 - Create: `app/build.gradle.kts` for Android app, Compose, and unit-test dependencies.
 - Create: `app/src/main/AndroidManifest.xml` for `MainActivity` without runtime permissions.
 - Create: `app/src/main/java/com/cory/gyroscope2sitting/MainActivity.kt` for Compose entrypoint and SAF launchers.
+- Create: `app/src/main/java/com/cory/gyroscope2sitting/ui/SensorApp.kt` for the initial Compose placeholder that makes the scaffold build.
 - Create: `app/src/main/java/com/cory/gyroscope2sitting/domain/SensorModels.kt` for sensor types, samples, chart series, and recording state models.
 - Create: `app/src/main/java/com/cory/gyroscope2sitting/data/SensorCsvCodec.kt` for strict CSV encode/decode.
 - Create: `app/src/main/java/com/cory/gyroscope2sitting/data/ReplayAnalyzer.kt` for chart windowing and cursor sample lookup.
@@ -85,14 +86,16 @@ related:
 - Create: `app/build.gradle.kts`
 - Create: `app/src/main/AndroidManifest.xml`
 - Create: `app/src/main/java/com/cory/gyroscope2sitting/MainActivity.kt`
+- Create: `app/src/main/java/com/cory/gyroscope2sitting/ui/SensorApp.kt`
 
 **Interfaces:**
 - Produces: a buildable Android app module named `app` with package `com.cory.gyroscope2sitting`.
 - Produces: `MainActivity : ComponentActivity` that calls `setContent { SensorApp() }`.
+- Produces: a placeholder `@Composable fun SensorApp()` that later tasks replace with the real Live/Replay app.
 
 - [ ] **Step 1: Write scaffold files**
 
-Use Android Gradle Plugin `8.13.2`, Kotlin `2.2.21`, compile SDK `35`, min SDK `26`, and Compose.
+Use Android Gradle Plugin `8.13.2`, Kotlin `2.2.21`, compile SDK `35`, min SDK `26`, and Compose. Add a minimal `SensorApp()` composable with static text so the scaffold has a valid entrypoint before feature code exists.
 
 - [ ] **Step 2: Generate or install Gradle wrapper**
 
@@ -255,7 +258,7 @@ git commit -m "Add live sensor collection"
 
 **Interfaces:**
 - Consumes: `SensorChartSeries`.
-- Produces: `@Composable fun SensorApp()`.
+- Produces: the full `@Composable fun SensorApp()` replacing the Task 1 placeholder.
 - Produces: `@Composable fun SensorChart(series: SensorChartSeries, modifier: Modifier = Modifier)`.
 - Produces: `@Composable fun LiveScreen(...)` with latest values, event time, estimated frequency, availability state, and recording controls.
 
