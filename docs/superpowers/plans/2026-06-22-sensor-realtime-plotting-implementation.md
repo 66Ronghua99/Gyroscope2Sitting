@@ -93,11 +93,11 @@ related:
 - Produces: `MainActivity : ComponentActivity` that calls `setContent { SensorApp() }`.
 - Produces: a placeholder `@Composable fun SensorApp()` that later tasks replace with the real Live/Replay app.
 
-- [ ] **Step 1: Write scaffold files**
+- [x] **Step 1: Write scaffold files**
 
 Use Android Gradle Plugin `8.13.2`, Kotlin `2.2.21`, compile SDK `35`, min SDK `26`, and Compose. Add a minimal `SensorApp()` composable with static text so the scaffold has a valid entrypoint before feature code exists.
 
-- [ ] **Step 2: Generate or install Gradle wrapper**
+- [x] **Step 2: Generate or install Gradle wrapper**
 
 Run the cached Gradle binary if needed:
 
@@ -107,7 +107,7 @@ Run the cached Gradle binary if needed:
 
 Expected: wrapper files exist and `./gradlew --version` exits 0.
 
-- [ ] **Step 3: Run scaffold verification**
+- [x] **Step 3: Run scaffold verification**
 
 ```bash
 ./gradlew test
@@ -116,7 +116,7 @@ Expected: wrapper files exist and `./gradlew --version` exits 0.
 
 Expected: both commands exit 0, even before feature behavior is implemented.
 
-- [ ] **Step 4: Commit scaffold**
+- [x] **Step 4: Commit scaffold**
 
 ```bash
 git add settings.gradle.kts build.gradle.kts gradle.properties gradle app gradlew gradlew.bat

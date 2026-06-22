@@ -1,0 +1,15 @@
+# Harness local verification artifacts
+superpowers/artifacts/refactor-gate/
+
+# Gradle and Android build outputs
+.gradle/
+build/
+app/build/
+
+# Local IDE files
+.idea/
+*.iml
+
+# Local machine files
+.DS_Store
+local.properties
