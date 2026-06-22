@@ -135,31 +135,31 @@ git commit -m "Build Android Compose scaffold"
 - Produces: `data class SensorSample(...)` with `recordingId`, `elapsedMs`, `eventTimestampNs`, `sensor`, `sensorName`, `accuracy`, and `values`.
 - Produces: `object SensorCsvCodec` with `fun encode(samples: List<SensorSample>): String` and `fun decode(csv: String): Result<List<SensorSample>>`.
 
-- [ ] **Step 1: Write failing CSV tests**
+- [x] **Step 1: Write failing CSV tests**
 
 Cover header order, empty value columns for three-axis sensors, rotation vector four-axis rows, missing required column failure, malformed numeric failure, and more-than-four-values encode failure.
 
-- [ ] **Step 2: Run focused test and confirm red**
+- [x] **Step 2: Run focused test and confirm red**
 
 ```bash
-./gradlew test --tests 'com.cory.gyroscope2sitting.data.SensorCsvCodecTest'
+./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.SensorCsvCodecTest'
 ```
 
 Expected: fails because the domain and codec do not exist.
 
-- [ ] **Step 3: Implement domain models and strict CSV codec**
+- [x] **Step 3: Implement domain models and strict CSV codec**
 
 Implement required columns exactly as frozen in the spec. Decode must validate headers before rows and return row-level errors for malformed values.
 
-- [ ] **Step 4: Run focused test and confirm green**
+- [x] **Step 4: Run focused test and confirm green**
 
 ```bash
-./gradlew test --tests 'com.cory.gyroscope2sitting.data.SensorCsvCodecTest'
+./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.SensorCsvCodecTest'
 ```
 
 Expected: all tests in `SensorCsvCodecTest` pass.
 
-- [ ] **Step 5: Commit CSV contract**
+- [x] **Step 5: Commit CSV contract**
 
 ```bash
 git add app/src/main/java/com/cory/gyroscope2sitting/domain/SensorModels.kt app/src/main/java/com/cory/gyroscope2sitting/data/SensorCsvCodec.kt app/src/test/java/com/cory/gyroscope2sitting/data/SensorCsvCodecTest.kt
@@ -185,7 +185,7 @@ Cover per-sensor grouping, inclusive time window filtering, sorted point output,
 - [ ] **Step 2: Run focused test and confirm red**
 
 ```bash
-./gradlew test --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
+./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
 ```
 
 Expected: fails because `ReplayAnalyzer` does not exist.
@@ -197,7 +197,7 @@ Keep helpers pure Kotlin and Android-free so they remain fast unit tests.
 - [ ] **Step 4: Run focused test and confirm green**
 
 ```bash
-./gradlew test --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
+./gradlew :app:testDebugUnitTest --tests 'com.cory.gyroscope2sitting.data.ReplayAnalyzerTest'
 ```
 
 Expected: all tests in `ReplayAnalyzerTest` pass.
