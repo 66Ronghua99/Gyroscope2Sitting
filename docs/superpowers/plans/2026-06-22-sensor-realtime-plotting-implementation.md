@@ -220,19 +220,19 @@ git commit -m "Add replay analysis helpers"
 - Produces: `class AndroidSensorRepository(context: Context)` with `fun sensorStates(): StateFlow<Map<SupportedSensor, SensorAvailability>>`, `fun samples(): Flow<SensorSample>`, `fun start()`, and `fun stop()`.
 - Produces: recording state that buffers received `SensorSample` rows while recording is active.
 
-- [ ] **Step 1: Add unit-testable recording reducer tests if Android-free state is introduced**
+- [x] **Step 1: Add unit-testable recording reducer tests if Android-free state is introduced**
 
 If recording state is kept in a pure reducer, write tests before implementation. If it stays inside Compose state for the first demo, document that choice in the task evidence.
 
-- [ ] **Step 2: Implement repository registration**
+- [x] **Step 2: Implement repository registration**
 
 Register only the first-release Android sensor types and expose unavailable sensors explicitly.
 
-- [ ] **Step 3: Implement sample conversion**
+- [x] **Step 3: Implement sample conversion**
 
 Convert Android `SensorEvent` values into `SensorSample` without truncating more than four values.
 
-- [ ] **Step 4: Run JVM tests and assemble**
+- [x] **Step 4: Run JVM tests and assemble**
 
 ```bash
 ./gradlew test
@@ -241,7 +241,7 @@ Convert Android `SensorEvent` values into `SensorSample` without truncating more
 
 Expected: tests pass and debug APK builds.
 
-- [ ] **Step 5: Commit sensor collection**
+- [x] **Step 5: Commit sensor collection**
 
 ```bash
 git add app/src/main/java/com/cory/gyroscope2sitting/sensors app/src/main/java/com/cory/gyroscope2sitting/domain app/src/main/java/com/cory/gyroscope2sitting/ui
