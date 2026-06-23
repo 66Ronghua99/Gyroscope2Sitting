@@ -19,3 +19,6 @@ local.properties
 
 # Local-only hook experiments
 .githooks/
+
+# Humanize RLCR local loop state
+.humanize/
