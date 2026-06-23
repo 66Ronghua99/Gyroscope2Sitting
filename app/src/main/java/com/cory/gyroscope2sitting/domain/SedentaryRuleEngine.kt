@@ -334,17 +334,17 @@ class SedentaryRuleEngine(
         ) {
             return SedentaryEvent.DESK_ACTIVE_CONFIRMED
         }
-        if (countRecent(MotionObservation.STABLE_STILL, config.aggregationWindows) >=
-            config.stillRequiredWindows
-        ) {
-            return SedentaryEvent.STILL_CONFIRMED
-        }
         if (
             state == SedentaryState.DESK_ACTIVE &&
             current != MotionObservation.STABLE_MICRO_VIBRATION &&
             countRecent(MotionObservation.STABLE_MICRO_VIBRATION, config.aggregationWindows) == 0
         ) {
             return SedentaryEvent.ACTIVITY_LOST
+        }
+        if (countRecent(MotionObservation.STABLE_STILL, config.aggregationWindows) >=
+            config.stillRequiredWindows
+        ) {
+            return SedentaryEvent.STILL_CONFIRMED
         }
         if (
             current == MotionObservation.STABLE_STILL ||

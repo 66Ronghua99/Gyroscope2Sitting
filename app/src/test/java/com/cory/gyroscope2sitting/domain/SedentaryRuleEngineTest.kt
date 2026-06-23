@@ -216,6 +216,36 @@ class SedentaryRuleEngineTest {
     }
 
     @Test
+    fun deskActiveBecomesStationaryUncertainAfterActivityLossToStill() {
+        val engine = SedentaryRuleEngine()
+        val snapshots = mutableListOf<MotionRuleSnapshot>()
+
+        repeat(4) { window ->
+            snapshots += completeWindow(
+                engine = engine,
+                startMs = window * 2_000L,
+                accelerometerMagnitudes = microVibrationMagnitudes(),
+                gyroscopeMagnitudes = List(25) { 0.001f },
+            )
+        }
+
+        assertEquals(SedentaryState.DESK_ACTIVE, snapshots.last().state)
+
+        repeat(6) { window ->
+            snapshots += completeWindow(
+                engine = engine,
+                startMs = (window + 4) * 2_000L,
+                accelerometerMagnitudes = List(25) { 9.81f },
+                gyroscopeMagnitudes = List(25) { 0.001f },
+            )
+        }
+
+        assertTrue(snapshots.any { it.event == SedentaryEvent.ACTIVITY_LOST })
+        assertEquals(SedentaryState.STATIONARY_UNCERTAIN, snapshots.last().state)
+        assertEquals(0.2f, snapshots.last().accumulationWeight)
+    }
+
+    @Test
     fun reducerPreservesStateForTransitionsOutsideDeclaredTable() {
         assertEquals(
             SedentaryState.UNKNOWN,
@@ -297,6 +327,9 @@ class SedentaryRuleEngineTest {
 
     private fun valuesFromMagnitude(magnitude: Float): List<Float> =
         listOf(magnitude, 0f, 0f)
+
+    private fun microVibrationMagnitudes(): List<Float> =
+        List(25) { index -> if (index % 2 == 0) 9.82f else 9.80f }
 
     private fun assertClose(expected: Float, actual: Float, tolerance: Float = 0.0001f) {
         assertTrue(

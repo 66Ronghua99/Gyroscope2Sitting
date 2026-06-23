@@ -37,15 +37,22 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Ran the required Humanize ask-codex analysis route for task6 and integrated
   the missing sample-count, sensor-count, window-duration, and acceleration
   mean ranges into the threshold analysis artifact
+- Round 4 Codex alignment review accepted task6 and closed all original
+  acceptance criteria for the mobile sedentary rule-model v1 implementation
+  plan
+- Fixed the Round 5 code-review P2 issue so `ACTIVITY_LOST` wins before
+  `STILL_CONFIRMED` when desk-active micro-vibration becomes still; evidence is
+  under
+  `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-5-review-fix-verification.md`
 
 ## In Progress
 
 - Real-device smoke testing
 - Preliminary tabletop sedentary-signal validation
-- RLCR review/finalization for task6 threshold analysis
+- Humanize code-review/finalization after the Round 5 activity-loss fix
 
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Complete the Humanize RLCR stop gate for round 4 and follow the generated
-  review/finalization instructions
+- Follow the Humanize code-review/finalization instructions for the accepted
+  mobile sedentary rule-model v1 implementation after the Round 5 fix
