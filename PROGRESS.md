@@ -27,4 +27,7 @@ M0: Establish repository context, first approved spec, and first invariant basel
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Collect a larger labeled tabletop dataset before designing sitting inference
+- Review and approve `docs/superpowers/plans/2026-06-23-mobile-sedentary-rule-model-v1-implementation.md`
+  before implementing the first mobile sedentary rule-model page
+- Collect labeled walk and additional phone-use/tabletop recordings to tune
+  rule-model defaults after the v1 debug page and basic state machine exist
