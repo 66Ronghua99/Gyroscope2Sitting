@@ -50,6 +50,7 @@ data class SedentaryRuleConfig(
     val microGyroRmsMin: Float,
     val movingAccelStdMin: Float,
     val movingGyroRmsMin: Float,
+    val periodicZeroCrossingMin: Int,
     val irregularAccelStdMin: Float,
     val irregularGyroRmsMin: Float,
     val deskActiveWeight: Float,
@@ -81,6 +82,7 @@ data class SedentaryRuleConfig(
             microGyroRmsMin = 0.0005f,
             movingAccelStdMin = 0.7f,
             movingGyroRmsMin = 0.25f,
+            periodicZeroCrossingMin = 2,
             irregularAccelStdMin = 0.18f,
             irregularGyroRmsMin = 0.08f,
             deskActiveWeight = 1.0f,
@@ -93,11 +95,13 @@ data class SedentaryRuleConfig(
 data class MotionFeatureSnapshot(
     val windowStartMs: Long,
     val windowEndMs: Long,
+    val windowDurationMs: Long,
     val sampleCount: Int,
     val accelerometerSampleCount: Int,
     val gyroscopeSampleCount: Int,
     val accelMagnitudeMean: Float,
     val accelMagnitudeStd: Float,
+    val accelMagnitudeZeroCrossings: Int,
     val gyroRms: Float,
     val unclearReason: String? = null,
 )
@@ -114,24 +118,39 @@ data class MotionRuleSnapshot(
 object SedentaryStateReducer {
     fun transition(state: SedentaryState, event: SedentaryEvent): SedentaryState =
         when (event) {
-            SedentaryEvent.MOTION_CONFIRMED -> SedentaryState.MOVING
-            SedentaryEvent.BREAK_CONFIRMED -> SedentaryState.MOVING
-            SedentaryEvent.HAND_USE_CONFIRMED -> when (state) {
-                SedentaryState.ALERT_READY,
-                SedentaryState.ALERTED,
-                -> state
-                else -> SedentaryState.HAND_USE_UNCERTAIN
-            }
-            SedentaryEvent.DESK_ACTIVE_CONFIRMED -> when (state) {
-                SedentaryState.ALERT_READY,
-                SedentaryState.ALERTED,
-                -> state
-                else -> SedentaryState.DESK_ACTIVE
-            }
-            SedentaryEvent.STILL_CONFIRMED -> when (state) {
+            SedentaryEvent.MOTION_CONFIRMED -> when (state) {
                 SedentaryState.UNKNOWN,
                 SedentaryState.MOVING,
+                SedentaryState.DESK_ACTIVE,
+                SedentaryState.STATIONARY_UNCERTAIN,
+                SedentaryState.HAND_USE_UNCERTAIN,
+                -> SedentaryState.MOVING
+                else -> state
+            }
+            SedentaryEvent.BREAK_CONFIRMED -> when (state) {
+                SedentaryState.MOVING,
+                SedentaryState.ALERTED,
+                -> SedentaryState.MOVING
+                else -> state
+            }
+            SedentaryEvent.HAND_USE_CONFIRMED -> when (state) {
                 SedentaryState.STABLE_CANDIDATE,
+                SedentaryState.DESK_ACTIVE,
+                SedentaryState.STATIONARY_UNCERTAIN,
+                SedentaryState.HAND_USE_UNCERTAIN,
+                -> SedentaryState.HAND_USE_UNCERTAIN
+                else -> state
+            }
+            SedentaryEvent.DESK_ACTIVE_CONFIRMED -> when (state) {
+                SedentaryState.STABLE_CANDIDATE,
+                SedentaryState.DESK_ACTIVE,
+                SedentaryState.STATIONARY_UNCERTAIN,
+                -> SedentaryState.DESK_ACTIVE
+                else -> state
+            }
+            SedentaryEvent.STILL_CONFIRMED -> when (state) {
+                SedentaryState.STABLE_CANDIDATE,
+                SedentaryState.STATIONARY_UNCERTAIN,
                 -> SedentaryState.STATIONARY_UNCERTAIN
                 else -> state
             }
@@ -233,12 +252,14 @@ class SedentaryRuleEngine(
             return MotionFeatureSnapshot(
                 windowStartMs = windowStartMs,
                 windowEndMs = windowEndMs,
+                windowDurationMs = windowEndMs - windowStartMs,
                 sampleCount = sampleCount,
                 accelerometerSampleCount = accelerometerMagnitudes.size,
                 gyroscopeSampleCount = gyroscopeMagnitudes.size,
                 accelMagnitudeMean = accelerometerMagnitudes.meanOrZero(),
                 accelMagnitudeStd = accelerometerMagnitudes.stdOrZero(),
-                gyroRms = gyroscopeMagnitudes.stdOrZero(),
+                accelMagnitudeZeroCrossings = accelerometerMagnitudes.zeroCrossingsAroundMean(),
+                gyroRms = gyroscopeMagnitudes.rmsOrZero(),
                 unclearReason = "insufficient accelerometer or gyroscope samples",
             )
         }
@@ -246,12 +267,14 @@ class SedentaryRuleEngine(
         return MotionFeatureSnapshot(
             windowStartMs = windowStartMs,
             windowEndMs = windowEndMs,
+            windowDurationMs = windowEndMs - windowStartMs,
             sampleCount = sampleCount,
             accelerometerSampleCount = accelerometerMagnitudes.size,
             gyroscopeSampleCount = gyroscopeMagnitudes.size,
             accelMagnitudeMean = accelerometerMagnitudes.meanOrZero(),
             accelMagnitudeStd = accelerometerMagnitudes.stdOrZero(),
-            gyroRms = gyroscopeMagnitudes.stdOrZero(),
+            accelMagnitudeZeroCrossings = accelerometerMagnitudes.zeroCrossingsAroundMean(),
+            gyroRms = gyroscopeMagnitudes.rmsOrZero(),
         )
     }
 
@@ -259,13 +282,18 @@ class SedentaryRuleEngine(
         if (features.unclearReason != null) return MotionObservation.UNCLEAR
 
         if (
-            features.accelMagnitudeStd >= config.movingAccelStdMin ||
-            features.gyroRms >= config.movingGyroRmsMin
+            (
+                features.accelMagnitudeStd >= config.movingAccelStdMin ||
+                    features.gyroRms >= config.movingGyroRmsMin
+                ) &&
+            features.accelMagnitudeZeroCrossings >= config.periodicZeroCrossingMin
         ) {
             return MotionObservation.MOVING_PERIODIC
         }
 
         if (
+            features.accelMagnitudeStd >= config.movingAccelStdMin ||
+            features.gyroRms >= config.movingGyroRmsMin ||
             features.accelMagnitudeStd >= config.irregularAccelStdMin ||
             features.gyroRms >= config.irregularGyroRmsMin
         ) {
@@ -278,7 +306,7 @@ class SedentaryRuleEngine(
         if (!stableEnvelope) return MotionObservation.UNCLEAR
 
         val hasMicroVibration =
-            features.accelMagnitudeStd >= config.microAccelStdMin ||
+            features.accelMagnitudeStd >= config.microAccelStdMin &&
                 features.gyroRms >= config.microGyroRmsMin
         return if (hasMicroVibration) {
             MotionObservation.STABLE_MICRO_VIBRATION
@@ -378,11 +406,13 @@ class SedentaryRuleEngine(
     ): MotionFeatureSnapshot = MotionFeatureSnapshot(
         windowStartMs = windowStartMs,
         windowEndMs = windowEndMs,
+        windowDurationMs = windowEndMs - windowStartMs,
         sampleCount = 0,
         accelerometerSampleCount = 0,
         gyroscopeSampleCount = 0,
         accelMagnitudeMean = 0.0f,
         accelMagnitudeStd = 0.0f,
+        accelMagnitudeZeroCrossings = 0,
         gyroRms = 0.0f,
         unclearReason = reason,
     )
@@ -407,4 +437,20 @@ private fun List<Float>.stdOrZero(): Float {
         (delta * delta).toDouble()
     } / size
     return sqrt(variance).toFloat()
+}
+
+private fun List<Float>.rmsOrZero(): Float {
+    if (isEmpty()) return 0.0f
+    val meanSquare = sumOf { value -> (value * value).toDouble() } / size
+    return sqrt(meanSquare).toFloat()
+}
+
+private fun List<Float>.zeroCrossingsAroundMean(): Int {
+    if (size < 2) return 0
+    val mean = meanOrZero()
+    return zipWithNext().count { (left, right) ->
+        val leftDelta = left - mean
+        val rightDelta = right - mean
+        (leftDelta < 0 && rightDelta >= 0) || (leftDelta > 0 && rightDelta <= 0)
+    }
 }

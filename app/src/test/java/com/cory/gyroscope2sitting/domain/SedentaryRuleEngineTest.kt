@@ -2,6 +2,7 @@ package com.cory.gyroscope2sitting.domain
 
 import com.cory.gyroscope2sitting.data.SensorCsvCodec
 import java.io.File
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -88,9 +89,177 @@ class SedentaryRuleEngineTest {
         assertEquals(SedentaryState.UNKNOWN, engine.latestSnapshot?.state)
     }
 
+    @Test
+    fun rotationVectorOnlySamplesDoNotDriveClassification() {
+        val engine = SedentaryRuleEngine()
+        val samples = listOf(
+            motionSample(0, SupportedSensor.ROTATION_VECTOR, listOf(0f, 0f, 0f, 1f)),
+            motionSample(2_000, SupportedSensor.ROTATION_VECTOR, listOf(0f, 0f, 0f, 1f)),
+        )
+
+        val snapshots = samples.mapNotNull(engine::accept)
+
+        assertTrue(snapshots.isEmpty())
+        assertEquals(MotionObservation.UNCLEAR, engine.latestSnapshot?.observation)
+        assertEquals(SedentaryState.UNKNOWN, engine.latestSnapshot?.state)
+    }
+
+    @Test
+    fun completedWindowReportsDurationPeriodicProxyAndTrueGyroscopeRms() {
+        val snapshot = completeWindow(
+            accelerometerMagnitudes = List(25) { 9.81f },
+            gyroscopeMagnitudes = List(25) { 0.01f },
+        )
+
+        assertEquals(2_000L, snapshot.features.windowDurationMs)
+        assertEquals(0, snapshot.features.accelMagnitudeZeroCrossings)
+        assertClose(0.01f, snapshot.features.gyroRms)
+    }
+
+    @Test
+    fun insufficientSamplesProduceUnclearObservationWithDebugReason() {
+        val engine = SedentaryRuleEngine()
+        engine.accept(motionSample(0, SupportedSensor.ACCELEROMETER, valuesFromMagnitude(9.81f)))
+        engine.accept(motionSample(0, SupportedSensor.GYROSCOPE, valuesFromMagnitude(0.001f)))
+
+        val snapshot = engine.accept(
+            motionSample(2_000, SupportedSensor.ACCELEROMETER, valuesFromMagnitude(9.81f)),
+        )
+
+        assertNotNull(snapshot)
+        assertEquals(MotionObservation.UNCLEAR, snapshot?.observation)
+        assertTrue(snapshot?.features?.unclearReason.orEmpty().contains("insufficient"))
+    }
+
+    @Test
+    fun nonMonotonicElapsedTimeProducesExplicitDebugReason() {
+        val engine = SedentaryRuleEngine()
+        engine.accept(motionSample(100, SupportedSensor.ACCELEROMETER, valuesFromMagnitude(9.81f)))
+
+        engine.accept(motionSample(90, SupportedSensor.GYROSCOPE, valuesFromMagnitude(0.001f)))
+
+        assertEquals(MotionObservation.UNCLEAR, engine.latestSnapshot?.observation)
+        assertTrue(engine.latestSnapshot?.features?.unclearReason.orEmpty().contains("backwards"))
+    }
+
+    @Test
+    fun oneRealMicroVibrationWindowCannotConfirmDeskActive() {
+        val engine = SedentaryRuleEngine()
+        val firstSnapshot = trimmedRecording("sensor-recording-1782135515933.csv")
+            .asSequence()
+            .mapNotNull(engine::accept)
+            .first()
+
+        assertEquals(MotionObservation.STABLE_MICRO_VIBRATION, firstSnapshot.observation)
+        assertFalse(firstSnapshot.event == SedentaryEvent.DESK_ACTIVE_CONFIRMED)
+    }
+
+    @Test
+    fun highEnergyNonPeriodicMovementDoesNotEmitBreakConfirmed() {
+        val engine = SedentaryRuleEngine()
+        val snapshots = mutableListOf<MotionRuleSnapshot>()
+
+        repeat(3) { window ->
+            snapshots += completeWindow(
+                engine = engine,
+                startMs = window * 2_000L,
+                accelerometerMagnitudes = List(25) { index -> 9.81f + index * 0.04f },
+                gyroscopeMagnitudes = List(25) { 0.001f },
+            )
+        }
+
+        assertTrue(snapshots.any { it.observation == MotionObservation.MOVING_IRREGULAR })
+        assertFalse(snapshots.any { it.event == SedentaryEvent.BREAK_CONFIRMED })
+    }
+
+    @Test
+    fun reducerPreservesStateForTransitionsOutsideDeclaredTable() {
+        assertEquals(
+            SedentaryState.UNKNOWN,
+            SedentaryStateReducer.transition(
+                SedentaryState.UNKNOWN,
+                SedentaryEvent.DESK_ACTIVE_CONFIRMED,
+            ),
+        )
+        assertEquals(
+            SedentaryState.UNKNOWN,
+            SedentaryStateReducer.transition(
+                SedentaryState.UNKNOWN,
+                SedentaryEvent.STILL_CONFIRMED,
+            ),
+        )
+    }
+
     private fun replayRecording(fileName: String): List<MotionRuleSnapshot> {
         val engine = SedentaryRuleEngine()
         return trimmedRecording(fileName).mapNotNull(engine::accept)
+    }
+
+    private fun completeWindow(
+        accelerometerMagnitudes: List<Float>,
+        gyroscopeMagnitudes: List<Float>,
+    ): MotionRuleSnapshot = completeWindow(
+        engine = SedentaryRuleEngine(),
+        startMs = 0,
+        accelerometerMagnitudes = accelerometerMagnitudes,
+        gyroscopeMagnitudes = gyroscopeMagnitudes,
+    )
+
+    private fun completeWindow(
+        engine: SedentaryRuleEngine,
+        startMs: Long,
+        accelerometerMagnitudes: List<Float>,
+        gyroscopeMagnitudes: List<Float>,
+    ): MotionRuleSnapshot {
+        require(accelerometerMagnitudes.size == gyroscopeMagnitudes.size)
+        accelerometerMagnitudes.indices.forEach { index ->
+            val elapsedMs = startMs + index * 80L
+            engine.accept(
+                motionSample(
+                    elapsedMs,
+                    SupportedSensor.ACCELEROMETER,
+                    valuesFromMagnitude(accelerometerMagnitudes[index]),
+                ),
+            )
+            engine.accept(
+                motionSample(
+                    elapsedMs,
+                    SupportedSensor.GYROSCOPE,
+                    valuesFromMagnitude(gyroscopeMagnitudes[index]),
+                ),
+            )
+        }
+        return engine.accept(
+            motionSample(
+                startMs + 2_000,
+                SupportedSensor.ACCELEROMETER,
+                valuesFromMagnitude(accelerometerMagnitudes.last()),
+            ),
+        ) ?: error("Expected completed window")
+    }
+
+    private fun motionSample(
+        elapsedMs: Long,
+        sensor: SupportedSensor,
+        values: List<Float>,
+    ): SensorSample = SensorSample(
+        recordingId = "unit",
+        elapsedMs = elapsedMs,
+        eventTimestampNs = elapsedMs * 1_000_000,
+        sensor = sensor,
+        sensorName = sensor.displayName,
+        accuracy = 3,
+        values = values,
+    )
+
+    private fun valuesFromMagnitude(magnitude: Float): List<Float> =
+        listOf(magnitude, 0f, 0f)
+
+    private fun assertClose(expected: Float, actual: Float, tolerance: Float = 0.0001f) {
+        assertTrue(
+            "Expected $actual to be within $tolerance of $expected",
+            abs(expected - actual) <= tolerance,
+        )
     }
 
     private fun trimmedRecording(fileName: String): List<SensorSample> {
