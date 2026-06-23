@@ -29,19 +29,20 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Documented the exact labeled real-device recordings needed to unblock task6
   threshold analysis in
   `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/required-recordings-for-task6.md`
+- Analyzed the new labeled real-device recordings for active-desk,
+  desk-still, hand-use, walk, and pocket-sit contexts; evidence is under
+  `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-3-threshold-analysis.md`
+- Tuned the v1 rule defaults from real recordings and added replay tests that
+  cover walk, hand-use, active-desk, desk-still, and pocket-sit behavior
 
 ## In Progress
 
 - Real-device smoke testing
 - Preliminary tabletop sedentary-signal validation
-- RLCR follow-up for task6 threshold analysis once labeled walk and irregular
-  phone-use recordings exist
+- RLCR review/finalization for task6 threshold analysis
 
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Collect the labeled sessions listed in
-  `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/required-recordings-for-task6.md`
-  so task6 can compare and tune movement thresholds
-- Collect labeled walk and additional phone-use/tabletop recordings to tune
-  rule-model defaults after the v1 debug page and basic state machine exist
+- Complete the Humanize RLCR stop gate for round 3 and follow the generated
+  review/finalization instructions

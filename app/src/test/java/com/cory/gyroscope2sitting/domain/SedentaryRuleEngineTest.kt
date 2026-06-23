@@ -12,7 +12,7 @@ import org.junit.Test
 class SedentaryRuleEngineTest {
     @Test
     fun replayIdleNoContactRecordingBecomesStationaryUncertain() {
-        val snapshots = replayRecording("sensor-recording-1782135676902.csv")
+        val snapshots = replayRecording("sensor-recording-deskstill-1782135676902.csv")
 
         assertTrue(snapshots.isNotEmpty())
         assertEquals(
@@ -26,13 +26,53 @@ class SedentaryRuleEngineTest {
 
     @Test
     fun replayComputerOperationRecordingsBecomeDeskActive() {
-        val first = replayRecording("sensor-recording-1782135515933.csv")
-        val second = replayRecording("sensor-recording-1782135576828.csv")
+        val first = replayRecording("sensor-recording-activedesk-1782135515933.csv")
+        val second = replayRecording("sensor-recording-activedesk-1782135576828.csv")
+        val third = replayRecording("sensor-recording-activedesk-1782214949906.csv")
 
         assertEquals(SedentaryState.DESK_ACTIVE, first.last().state)
         assertEquals(SedentaryState.DESK_ACTIVE, second.last().state)
+        assertEquals(SedentaryState.DESK_ACTIVE, third.last().state)
         assertTrue(first.any { it.observation == MotionObservation.STABLE_MICRO_VIBRATION })
         assertTrue(second.any { it.event == SedentaryEvent.DESK_ACTIVE_CONFIRMED })
+        assertTrue(third.any { it.event == SedentaryEvent.DESK_ACTIVE_CONFIRMED })
+    }
+
+    @Test
+    fun replayWalkRecordingsBecomeMoving() {
+        val pocketCarry = replayRecording("sensor-recording-walk-1782215008415.csv")
+        val handCarry = replayRecording("sensor-recording-walk-1782215045259.csv")
+
+        assertEquals(SedentaryState.MOVING, pocketCarry.last().state)
+        assertEquals(SedentaryState.MOVING, handCarry.last().state)
+        assertTrue(pocketCarry.all { it.observation == MotionObservation.MOVING_PERIODIC })
+        assertTrue(handCarry.all { it.observation == MotionObservation.MOVING_PERIODIC })
+        assertTrue(pocketCarry.any { it.event == SedentaryEvent.MOTION_CONFIRMED })
+        assertTrue(handCarry.any { it.event == SedentaryEvent.MOTION_CONFIRMED })
+    }
+
+    @Test
+    fun replayHandUseRecordingsBecomeHandUseUncertainWithoutBreak() {
+        val first = replayRecording("sensor-recording-handuse-1782203808251.csv")
+        val second = replayRecording("sensor-recording-handuse-1782203927736.csv")
+
+        assertEquals(SedentaryState.HAND_USE_UNCERTAIN, first.last().state)
+        assertEquals(SedentaryState.HAND_USE_UNCERTAIN, second.last().state)
+        assertTrue(first.any { it.observation == MotionObservation.MOVING_IRREGULAR })
+        assertTrue(second.any { it.observation == MotionObservation.MOVING_IRREGULAR })
+        assertTrue(first.any { it.event == SedentaryEvent.HAND_USE_CONFIRMED })
+        assertTrue(second.any { it.event == SedentaryEvent.HAND_USE_CONFIRMED })
+        assertFalse(first.any { it.event == SedentaryEvent.BREAK_CONFIRMED })
+        assertFalse(second.any { it.event == SedentaryEvent.BREAK_CONFIRMED })
+    }
+
+    @Test
+    fun replayPocketSitRecordingDoesNotBecomeDeskActive() {
+        val snapshots = replayRecording("sensor-recording-pocketsit-1782215349737.csv")
+
+        assertTrue(snapshots.isNotEmpty())
+        assertFalse(snapshots.any { it.event == SedentaryEvent.DESK_ACTIVE_CONFIRMED })
+        assertFalse(snapshots.last().state == SedentaryState.DESK_ACTIVE)
     }
 
     @Test
@@ -70,6 +110,9 @@ class SedentaryRuleEngineTest {
         assertEquals(5, config.stillRequiredWindows)
         assertEquals(3, config.motionRequiredWindows)
         assertEquals(4, config.motionAggregationWindows)
+        assertEquals(0.004f, config.stableGyroRmsMax)
+        assertEquals(1.5f, config.movingAccelStdMin)
+        assertEquals(0.7f, config.movingGyroRmsMin)
         assertEquals(1.0f, config.deskActiveWeight)
         assertEquals(0.2f, config.stationaryUncertainWeight)
         assertEquals(0.0f, config.handUseWeight)
@@ -78,7 +121,7 @@ class SedentaryRuleEngineTest {
     @Test
     fun magnetometerOnlySamplesDoNotDriveClassification() {
         val engine = SedentaryRuleEngine()
-        val samples = trimmedRecording("sensor-recording-1782135676902.csv")
+        val samples = trimmedRecording("sensor-recording-deskstill-1782135676902.csv")
             .filter { it.sensor == SupportedSensor.MAGNETIC_FIELD }
 
         val snapshots = samples.mapNotNull(engine::accept)
@@ -145,7 +188,7 @@ class SedentaryRuleEngineTest {
     @Test
     fun oneRealMicroVibrationWindowCannotConfirmDeskActive() {
         val engine = SedentaryRuleEngine()
-        val firstSnapshot = trimmedRecording("sensor-recording-1782135515933.csv")
+        val firstSnapshot = trimmedRecording("sensor-recording-activedesk-1782135515933.csv")
             .asSequence()
             .mapNotNull(engine::accept)
             .first()

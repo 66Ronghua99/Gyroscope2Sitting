@@ -77,11 +77,11 @@ data class SedentaryRuleConfig(
             breakRequiredWindows = 8,
             minSamplesPerSensor = 20,
             stableAccelStdMax = 0.08f,
-            stableGyroRmsMax = 0.035f,
+            stableGyroRmsMax = 0.004f,
             microAccelStdMin = 0.0048f,
             microGyroRmsMin = 0.0005f,
-            movingAccelStdMin = 0.7f,
-            movingGyroRmsMin = 0.25f,
+            movingAccelStdMin = 1.5f,
+            movingGyroRmsMin = 0.7f,
             periodicZeroCrossingMin = 2,
             irregularAccelStdMin = 0.18f,
             irregularGyroRmsMin = 0.08f,
@@ -282,10 +282,8 @@ class SedentaryRuleEngine(
         if (features.unclearReason != null) return MotionObservation.UNCLEAR
 
         if (
-            (
-                features.accelMagnitudeStd >= config.movingAccelStdMin ||
-                    features.gyroRms >= config.movingGyroRmsMin
-                ) &&
+            features.accelMagnitudeStd >= config.movingAccelStdMin &&
+            features.gyroRms >= config.movingGyroRmsMin &&
             features.accelMagnitudeZeroCrossings >= config.periodicZeroCrossingMin
         ) {
             return MotionObservation.MOVING_PERIODIC
