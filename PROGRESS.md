@@ -16,11 +16,15 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Added JVM tests for CSV codec, replay analyzer, recording reducer, and scaffold contract
 - Ran local verification: `./gradlew test` and `./gradlew assembleDebug`
 - Recorded validation evidence under `artifacts/2026-06-22-sensor-realtime-plotting/`
+- Analyzed three real-device tabletop recordings for sedentary-behavior signal
+  potential; evidence is under `artifacts/recordings-analysis/`
 
 ## In Progress
 
 - Real-device smoke testing
+- Preliminary tabletop sedentary-signal validation
 
 ## Pending
 
 - Review real-device results and fix device-only issues
+- Collect a larger labeled tabletop dataset before designing sitting inference

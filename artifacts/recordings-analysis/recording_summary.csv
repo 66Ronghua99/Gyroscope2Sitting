@@ -1,0 +1,10 @@
+file,condition,sensor,rows,duration_s,median_period_ms,median_hz
+sensor-recording-1782135515933.csv,computer_operation_1,accelerometer,2191,44.464,20.0,50.0
+sensor-recording-1782135515933.csv,computer_operation_1,gyroscope,2191,44.464,20.0,50.0
+sensor-recording-1782135515933.csv,computer_operation_1,magnetic_field,2191,44.464,20.0,50.0
+sensor-recording-1782135576828.csv,computer_operation_2,accelerometer,2578,52.321,20.0,50.0
+sensor-recording-1782135576828.csv,computer_operation_2,gyroscope,2578,52.321,20.0,50.0
+sensor-recording-1782135576828.csv,computer_operation_2,magnetic_field,2578,52.321,20.0,50.0
+sensor-recording-1782135676902.csv,idle_no_contact,accelerometer,1305,26.491,20.0,50.0
+sensor-recording-1782135676902.csv,idle_no_contact,gyroscope,1305,26.491,20.0,50.0
+sensor-recording-1782135676902.csv,idle_no_contact,magnetic_field,1306,26.491,20.0,50.0

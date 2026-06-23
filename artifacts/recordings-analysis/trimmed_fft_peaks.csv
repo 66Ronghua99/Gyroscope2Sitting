@@ -1,0 +1,10 @@
+file,condition,class,sensor,top_freqs_hz,top_power
+sensor-recording-1782135515933.csv,computer_operation_1,active,accelerometer,1.00;0.53;1.13;0.58;1.21,2.3749;1.9067;1.73584;1.71849;1.63251
+sensor-recording-1782135515933.csv,computer_operation_1,active,gyroscope,1.00;1.13;0.53;17.68;1.40,0.04735;0.0307412;0.0245996;0.0221127;0.0214684
+sensor-recording-1782135515933.csv,computer_operation_1,active,magnetic_field,1.74;0.53;1.90;3.69;2.72,3997.36;3330.92;3107.6;3088.23;2929.31
+sensor-recording-1782135576828.csv,computer_operation_2,active,accelerometer,0.55;0.85;0.81;0.66;1.56,4.15541;3.60036;3.05737;2.04522;2.00604
+sensor-recording-1782135576828.csv,computer_operation_2,active,gyroscope,0.55;0.59;0.66;0.61;0.83,0.0759157;0.0695352;0.0460491;0.0352546;0.0307337
+sensor-recording-1782135576828.csv,computer_operation_2,active,magnetic_field,2.08;7.34;0.59;3.18;4.36,3954.49;3724.76;3236.71;3172.55;3002.04
+sensor-recording-1782135676902.csv,idle_no_contact,idle,accelerometer,2.43;8.37;8.18;18.68;14.72,0.0569565;0.0535323;0.0487008;0.0473962;0.0472355
+sensor-recording-1782135676902.csv,idle_no_contact,idle,gyroscope,0.54;13.47;15.40;1.44;1.88,0.00208691;0.00116125;0.00105121;0.000972645;0.000965567
+sensor-recording-1782135676902.csv,idle_no_contact,idle,magnetic_field,2.33;13.47;2.52;13.42;7.13,1504.11;1147.86;1137.52;1044.92;1027.14

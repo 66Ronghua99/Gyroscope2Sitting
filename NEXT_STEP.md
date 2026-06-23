@@ -1,16 +1,15 @@
 # Next Step
 
-P0: Real-device smoke test
-`app/build/outputs/apk/debug/app-debug.apk`.
+P0: Collect a larger labeled tabletop validation dataset before designing
+sitting inference.
 
 Checklist:
 
-1. Install and open the debug APK on an Android phone.
-2. Confirm Live mode shows the supported sensors available on that phone.
-3. Move/rotate the phone and confirm charts update.
-4. Tap Record, move/rotate the phone, tap Stop, then export CSV.
-5. Open the exported CSV in Replay mode.
-6. Move the time-window slider and cursor slider; confirm charts and cursor
-   values update.
-7. Report any crash, blank chart, missing sensor, export/import issue, or UI
-   overlap with the phone model and Android version.
+1. Keep phone placement, desk, computer, and room conditions fixed.
+2. Record at least 5 no-contact idle sessions and 5 computer-operation sessions.
+3. Make each session 60-120 seconds so the middle segment remains useful after
+   trimming start/end tap artifacts.
+4. Label each file with condition, phone placement, activity type, and notes
+   about accidental desk contact.
+5. Re-run the `artifacts/recordings-analysis/` comparison and decide whether to
+   write a frozen spec for a sitting-inference feature.
