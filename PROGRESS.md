@@ -26,6 +26,9 @@ M0: Establish repository context, first approved spec, and first invariant basel
   live sensor stream now feeds the rule engine, the app has a Rules tab, and
   the page displays live accelerometer/gyroscope samples plus rule feature,
   observation, event, state, and weight values
+- Documented the exact labeled real-device recordings needed to unblock task6
+  threshold analysis in
+  `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/required-recordings-for-task6.md`
 
 ## In Progress
 
@@ -37,7 +40,8 @@ M0: Establish repository context, first approved spec, and first invariant basel
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Collect labeled walk and irregular phone-use recordings from the new Rules
-  page so task6 can compare and tune movement thresholds
+- Collect the labeled sessions listed in
+  `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/required-recordings-for-task6.md`
+  so task6 can compare and tune movement thresholds
 - Collect labeled walk and additional phone-use/tabletop recordings to tune
   rule-model defaults after the v1 debug page and basic state machine exist
