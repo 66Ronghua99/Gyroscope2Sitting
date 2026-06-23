@@ -18,16 +18,21 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Recorded validation evidence under `artifacts/2026-06-22-sensor-realtime-plotting/`
 - Analyzed three real-device tabletop recordings for sedentary-behavior signal
   potential; evidence is under `artifacts/recordings-analysis/`
+- Started RLCR for the mobile sedentary rule-model v1 implementation plan
+- Implemented the Round 0 Android-free domain rule engine foundation with
+  real-recording replay tests for idle/no-contact and computer-operation
+  tabletop recordings
 
 ## In Progress
 
 - Real-device smoke testing
 - Preliminary tabletop sedentary-signal validation
+- RLCR follow-up rounds for live app wiring and the Rules UI page
 
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Review and approve `docs/superpowers/plans/2026-06-23-mobile-sedentary-rule-model-v1-implementation.md`
-  before implementing the first mobile sedentary rule-model page
+- Continue RLCR from `.humanize/rlcr/2026-06-23_14-59-34/` to wire the
+  domain rule engine into the live sensor stream and add the Rules page
 - Collect labeled walk and additional phone-use/tabletop recordings to tune
   rule-model defaults after the v1 debug page and basic state machine exist
