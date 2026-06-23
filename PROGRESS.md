@@ -44,15 +44,15 @@ M0: Establish repository context, first approved spec, and first invariant basel
   `STILL_CONFIRMED` when desk-active micro-vibration becomes still; evidence is
   under
   `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-5-review-fix-verification.md`
+- Humanize RLCR for the mobile sedentary rule-model v1 implementation reached
+  complete state after code review, finalize, and methodology-analysis gates
+  passed
 
 ## In Progress
 
 - Real-device smoke testing
 - Preliminary tabletop sedentary-signal validation
-- Humanize code-review/finalization after the Round 5 activity-loss fix
 
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Follow the Humanize code-review/finalization instructions for the accepted
-  mobile sedentary rule-model v1 implementation after the Round 5 fix
