@@ -29,6 +29,8 @@ User-provided collection context:
 
 ## Feature Ranges By Label
 
+Each range is `Min / P10 / Median / P90 / Max`.
+
 | Label | Windows | Accel Std Min/P10/Median/P90/Max | Gyro RMS Min/P10/Median/P90/Max | Crossings Min/P10/Median/P90/Max |
 |---|---:|---|---|---|
 | `activedesk` | 73 | 0.003830 / 0.004748 / 0.008398 / 0.028311 / 0.056840 | 0.000968 / 0.001071 / 0.001619 / 0.002585 / 0.005499 | 36 / 41 / 46 / 55 / 68 |
@@ -36,6 +38,18 @@ User-provided collection context:
 | `handuse` | 48 | 0.009491 / 0.025479 / 0.352694 / 1.309142 / 1.666980 | 0.001161 / 0.001616 / 0.372233 / 1.432688 / 2.688889 | 8 / 18 / 27 / 46 / 52 |
 | `pocketsit` | 30 | 0.006403 / 0.007158 / 0.016461 / 0.092555 / 0.466045 | 0.002344 / 0.002758 / 0.022159 / 0.142415 / 0.527402 | 17 / 21.7 / 32.5 / 43.1 / 45 |
 | `walk` | 11 | 1.571094 / 1.822670 / 3.757959 / 4.391419 / 5.915329 | 0.721495 / 0.846343 / 1.871254 / 2.160583 / 3.376521 | 6 / 7 / 17 / 19 / 24 |
+
+## Sample And Window Ranges By Label
+
+Each range is `Min / P10 / Median / P90 / Max`.
+
+| Label | Total Samples | Acc Samples | Gyro Samples | Window Duration Ms | Accel Mean |
+|---|---|---|---|---|---|
+| `activedesk` | 197 / 198 / 198 / 198 / 198 | 99 / 99 / 99 / 99 / 99 | 98 / 99 / 99 / 99 / 99 | 2002 / 2009 / 2009 / 2010 / 2010 | 9.752840 / 9.754030 / 9.756550 / 9.788212 / 9.788834 |
+| `deskstill` | 198 / 198 / 198 / 198 / 198 | 99 / 99 / 99 / 99 / 99 | 99 / 99 / 99 / 99 / 99 | 2009 / 2009 / 2010 / 2010 / 2010 | 9.755570 / 9.756082 / 9.756731 / 9.757356 / 9.757587 |
+| `handuse` | 197 / 198 / 198 / 198 / 198 | 99 / 99 / 99 / 99 / 99 | 98 / 99 / 99 / 99 / 99 | 2001 / 2009 / 2009 / 2010 / 2010 | 9.691234 / 9.771924 / 9.793083 / 9.851050 / 9.977461 |
+| `pocketsit` | 198 / 198 / 198 / 198 / 198 | 99 / 99 / 99 / 99 / 99 | 99 / 99 / 99 / 99 / 99 | 2009 / 2009 / 2009 / 2010 / 2010 | 9.812979 / 9.814017 / 9.815354 / 9.819085 / 9.901526 |
+| `walk` | 198 / 198 / 198 / 198 / 198 | 99 / 99 / 99 / 99 / 99 | 99 / 99 / 99 / 99 / 99 | 2009 / 2009 / 2009 / 2010 / 2010 | 9.638659 / 9.791737 / 10.647765 / 11.430932 / 11.671200 |
 
 ## Baseline Rule Outcomes
 
@@ -70,6 +84,25 @@ The irregular movement thresholds remain at `0.18` acceleration std and `0.08`
 gyro RMS so hand-use stays visible as `MOVING_IRREGULAR` rather than becoming
 unclear.
 
+## Ask-Codex Analysis
+
+The task6 analyze route was run with Humanize ask-codex. Prompt and raw output:
+
+- `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-4-task6-ask-codex-prompt.md`
+- `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-4-task6-ask-codex-analysis.md`
+
+Codex's conclusion:
+
+- The analysis uses real CSV recordings and not synthetic threshold fixtures.
+- The tuned defaults are defensible for v1 and no mandatory production
+  threshold or logic change is recommended for task6 acceptance.
+- Hand-use is not purely irregular: one hand-use file still has 3
+  `MOVING_PERIODIC` windows and transient `DESK_ACTIVE_CONFIRMED` events before
+  ending correctly as `HAND_USE_UNCERTAIN`.
+- The remaining required integration work was to report sample-count,
+  accelerometer/gyroscope sample-count, window-duration, and acceleration mean
+  ranges. Those fields are included above.
+
 ## Tuned Rule Outcomes
 
 | File | Tuned Final State | Key Observations / Events |
@@ -78,8 +111,8 @@ unclear.
 | `sensor-recording-activedesk-1782135576828.csv` | `DESK_ACTIVE` | 14 `STABLE_MICRO_VIBRATION`, 8 `STABLE_STILL`, 1 `UNCLEAR`; 9 `DESK_ACTIVE_CONFIRMED` |
 | `sensor-recording-activedesk-1782214949906.csv` | `DESK_ACTIVE` | 30 `STABLE_MICRO_VIBRATION`, 1 `UNCLEAR`; 27 `DESK_ACTIVE_CONFIRMED` |
 | `sensor-recording-deskstill-1782135676902.csv` | `STATIONARY_UNCERTAIN` | 10 `STABLE_STILL`; 6 `STILL_CONFIRMED` |
-| `sensor-recording-handuse-1782203808251.csv` | `HAND_USE_UNCERTAIN` | 23 `MOVING_IRREGULAR`; 22 `HAND_USE_CONFIRMED`; no `BREAK_CONFIRMED` |
-| `sensor-recording-handuse-1782203927736.csv` | `HAND_USE_UNCERTAIN` | 8 `MOVING_IRREGULAR`; 6 `HAND_USE_CONFIRMED`; no `BREAK_CONFIRMED` |
+| `sensor-recording-handuse-1782203808251.csv` | `HAND_USE_UNCERTAIN` | 23 `MOVING_IRREGULAR`, 3 `MOVING_PERIODIC`, 6 `STABLE_MICRO_VIBRATION`, 2 `UNCLEAR`; 22 `HAND_USE_CONFIRMED`, 3 `DESK_ACTIVE_CONFIRMED`; no `BREAK_CONFIRMED` |
+| `sensor-recording-handuse-1782203927736.csv` | `HAND_USE_UNCERTAIN` | 8 `MOVING_IRREGULAR`, 6 `STABLE_MICRO_VIBRATION`; 6 `HAND_USE_CONFIRMED`, 5 `DESK_ACTIVE_CONFIRMED`; no `BREAK_CONFIRMED` |
 | `sensor-recording-pocketsit-1782215349737.csv` | `STABLE_CANDIDATE` | No `DESK_ACTIVE_CONFIRMED`; kept as contextual negative sample |
 | `sensor-recording-walk-1782215008415.csv` | `MOVING` | 5 `MOVING_PERIODIC`; 3 `MOTION_CONFIRMED` |
 | `sensor-recording-walk-1782215045259.csv` | `MOVING` | 6 `MOVING_PERIODIC`; 4 `MOTION_CONFIRMED` |

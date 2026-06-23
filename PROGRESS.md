@@ -34,6 +34,9 @@ M0: Establish repository context, first approved spec, and first invariant basel
   `artifacts/2026-06-23-mobile-sedentary-rule-model-v1/round-3-threshold-analysis.md`
 - Tuned the v1 rule defaults from real recordings and added replay tests that
   cover walk, hand-use, active-desk, desk-still, and pocket-sit behavior
+- Ran the required Humanize ask-codex analysis route for task6 and integrated
+  the missing sample-count, sensor-count, window-duration, and acceleration
+  mean ranges into the threshold analysis artifact
 
 ## In Progress
 
@@ -44,5 +47,5 @@ M0: Establish repository context, first approved spec, and first invariant basel
 ## Pending
 
 - Review real-device results and fix device-only issues
-- Complete the Humanize RLCR stop gate for round 3 and follow the generated
+- Complete the Humanize RLCR stop gate for round 4 and follow the generated
   review/finalization instructions
