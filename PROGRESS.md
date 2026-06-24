@@ -47,6 +47,10 @@ M0: Establish repository context, first approved spec, and first invariant basel
 - Humanize RLCR for the mobile sedentary rule-model v1 implementation reached
   complete state after code review, finalize, and methodology-analysis gates
   passed
+- Fixed a cold-start Rules-page state-machine gap so
+  `HAND_USE_CONFIRMED` can move `UNKNOWN` to `HAND_USE_UNCERTAIN`; evidence is
+  under
+  `artifacts/2026-06-24-cold-start-handuse-state-machine-verification.md`
 
 ## In Progress
 

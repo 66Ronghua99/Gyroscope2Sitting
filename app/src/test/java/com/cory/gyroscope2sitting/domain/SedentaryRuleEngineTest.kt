@@ -216,6 +216,24 @@ class SedentaryRuleEngineTest {
     }
 
     @Test
+    fun coldStartHandUseWindowsBecomeHandUseUncertain() {
+        val engine = SedentaryRuleEngine()
+        val snapshots = mutableListOf<MotionRuleSnapshot>()
+
+        repeat(3) { window ->
+            snapshots += completeWindow(
+                engine = engine,
+                startMs = window * 2_000L,
+                accelerometerMagnitudes = List(25) { index -> 9.81f + index * 0.04f },
+                gyroscopeMagnitudes = List(25) { 0.001f },
+            )
+        }
+
+        assertTrue(snapshots.any { it.event == SedentaryEvent.HAND_USE_CONFIRMED })
+        assertEquals(SedentaryState.HAND_USE_UNCERTAIN, snapshots.last().state)
+    }
+
+    @Test
     fun deskActiveBecomesStationaryUncertainAfterActivityLossToStill() {
         val engine = SedentaryRuleEngine()
         val snapshots = mutableListOf<MotionRuleSnapshot>()

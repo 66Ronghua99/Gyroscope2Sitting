@@ -134,6 +134,7 @@ object SedentaryStateReducer {
                 else -> state
             }
             SedentaryEvent.HAND_USE_CONFIRMED -> when (state) {
+                SedentaryState.UNKNOWN,
                 SedentaryState.STABLE_CANDIDATE,
                 SedentaryState.DESK_ACTIVE,
                 SedentaryState.STATIONARY_UNCERTAIN,

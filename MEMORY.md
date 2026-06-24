@@ -13,6 +13,7 @@
 - The debug APK path is `app/build/outputs/apk/debug/app-debug.apk`.
 - CSV replay depends on the frozen required columns in the first product spec; do not rename them casually.
 - Rotation-vector events with more than four values are surfaced as sensor errors in the first release rather than silently truncated.
+- Cold-start hand-use is an explicit state-machine path: `UNKNOWN + HAND_USE_CONFIRMED` transitions to `HAND_USE_UNCERTAIN`.
 
 ## Working Heuristics
 
